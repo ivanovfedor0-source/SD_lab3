@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define BTREE_ORDER 3 
+#define BTREE_ORDER 3
 
 typedef struct BTreeNode {
     int* keys;

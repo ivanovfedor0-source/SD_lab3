@@ -2,12 +2,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <windows.h>
 #include <locale.h>
-#include <stdlib.h> 
 #include "bst_map.h"
-#include <windows.h> 
 #include "btree_map.h"
 #include "rbtree_map.h"
+
+// В начале main.c после #include добавьте:
+void run_test_mode(void);
+
+// ==================== ОПРЕДЕЛЕНИЯ ====================
 
 typedef enum {
     TREE_BST,
@@ -15,16 +20,31 @@ typedef enum {
     TREE_RBTREE
 } TreeType;
 
+// ==================== ОБЪЯВЛЕНИЯ ФУНКЦИЙ ====================
+
+// Функции из tester.c
+void run_test_mode(void);
+
+// Функции для работы с деревьями
+void print_element(int key, const char* value);
+void clear_input_buffer(void);
+void show_menu(void);
+void visualize_with_options(TreeType type, void* map);
+void show_height(TreeType type, void* map);
+void run_tree_mode(void);
+
+// ==================== ФУНКЦИИ ДЛЯ РАБОТЫ С ДЕРЕВЬЯМИ ====================
+
 void print_element(int key, const char* value) {
     printf("  %d -> %s\n", key, value);
 }
 
-void clear_input_buffer() {
+void clear_input_buffer(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-void show_menu() {
+void show_menu(void) {
     printf("\n========== МЕНЮ ==========\n");
     printf("1. Вставить пару (ключ/значение)\n");
     printf("2. Поиск по ключу\n");
@@ -38,29 +58,27 @@ void show_menu() {
 }
 
 void visualize_with_options(TreeType type, void* map) {
-    char filename[100];
-    char command[1000];
+    char dot_filename[100];
     char pdf_filename[100];
+    char command[500];
     int choice;
-
-    char dot_path[] = "\"C:\\Program Files\\GraphViz\\bin\\dot.exe\"";
 
     switch (type) {
     case TREE_BST:
-        sprintf(filename, "bst_tmp.dot");
-        bst_visualize((BSTMap*)map, filename);
+        sprintf(dot_filename, "bst_tmp.dot");
+        bst_visualize((BSTMap*)map, dot_filename);
         break;
     case TREE_BTREE:
-        sprintf(filename, "btree_tmp.dot");
-        btree_visualize((BTreeMap*)map, filename);
+        sprintf(dot_filename, "btree_tmp.dot");
+        btree_visualize((BTreeMap*)map, dot_filename);
         break;
     case TREE_RBTREE:
-        sprintf(filename, "rbtree_tmp.dot");
-        rbtree_visualize((RBTreeMap*)map, filename);
+        sprintf(dot_filename, "rbtree_tmp.dot");
+        rbtree_visualize((RBTreeMap*)map, dot_filename);
         break;
     }
 
-    printf("\n.dot файл сохранён: %s\n", filename);
+    printf("\n.dot файл сохранён: %s\n", dot_filename);
 
     printf("\nВыберите действие:\n");
     printf("1. Создать PDF\n");
@@ -85,27 +103,16 @@ void visualize_with_options(TreeType type, void* map) {
         return;
     }
 
-    sprintf(pdf_filename, "%s.pdf", filename);
+    sprintf(pdf_filename, "%s.pdf", dot_filename);
     remove(pdf_filename);
 
-    FILE* bat = fopen("create_pdf.bat", "w");
-    if (bat) {
-        fprintf(bat, "@echo off\n");
-        fprintf(bat, "cd /d C:\\FDR\\C\\SD_lab3\\SD_lab3\n");
-        fprintf(bat, "if exist \"%s\" del \"%s\"\n", pdf_filename, pdf_filename);
-        fprintf(bat, "%s -Tpdf %s -o %s\n", dot_path, filename, pdf_filename);
-        if (choice == 2) {
-            fprintf(bat, "start \"\" \"%s\"\n", pdf_filename);
-        }
-        fprintf(bat, "del create_pdf.bat\n");
-        fclose(bat);
+    sprintf(command, "dot -Tpdf %s -o %s 2>nul", dot_filename, pdf_filename);
+    printf("Генерация PDF...\n");
+    system(command);
 
-        printf("Генерация PDF...\n");
-        system("create_pdf.bat");
-        printf("PDF создан: %s\n", pdf_filename);
-    }
-    else {
-        printf("Ошибка создания bat файла\n");
+    if (choice == 2) {
+        sprintf(command, "start %s", pdf_filename);
+        system(command);
     }
 }
 
@@ -125,17 +132,14 @@ void show_height(TreeType type, void* map) {
     printf("\nВысота дерева: %d\n", height);
 }
 
-int main() {
-    setlocale(LC_ALL, "Russian");
-
-
+void run_tree_mode(void) {
     TreeType current_type;
     void* map = NULL;
     int choice, key;
     char value[256];
 
-    printf("========================================\n");
-    printf("     РЕАЛИЗАЦИЯ MAP НА ОСНОВЕ ДЕРЕВЬЕВ      \n");
+    printf("\n========================================\n");
+    printf("     РАБОТА С ДЕРЕВЬЯМИ\n");
     printf("========================================\n");
     printf("Выберите тип дерева:\n");
     printf("1. BST (обычное дерево поиска)\n");
@@ -185,7 +189,7 @@ int main() {
         clear_input_buffer();
 
         switch (choice) {
-        case 1: 
+        case 1:
             printf("Введите ключ (целое число): ");
             if (scanf("%d", &key) != 1) {
                 clear_input_buffer();
@@ -238,7 +242,7 @@ int main() {
             }
             break;
 
-        case 3: 
+        case 3:
             printf("Введите ключ для удаления: ");
             if (scanf("%d", &key) != 1) {
                 clear_input_buffer();
@@ -291,7 +295,7 @@ int main() {
             break;
 
         case 0:
-            printf("\nЗавершение работы...\n");
+            printf("\nЗавершение работы с деревом...\n");
 
             char dot_filename[100];
             switch (current_type) {
@@ -308,11 +312,7 @@ int main() {
                 rbtree_visualize((RBTreeMap*)map, dot_filename);
                 break;
             }
-
-            printf("\nФинальная визуализация сохранена в файл: %s\n", dot_filename);
-            printf("\nДля создания PDF выполните в командной строке:\n");
-            printf("cd /d C:\\FDR\\C\\SD_lab3\\SD_lab3\n");
-            printf("dot -Tpdf %s -o %s.pdf\n", dot_filename, dot_filename);
+            printf("Финальная визуализация сохранена в файл: %s\n", dot_filename);
 
             switch (current_type) {
             case TREE_BST:
@@ -325,11 +325,58 @@ int main() {
                 rbtree_destroy((RBTreeMap*)map);
                 break;
             }
-            return 0;
+
+            printf("Возврат в главное меню...\n");
+            return;
 
         default:
             printf("Неверный выбор. Попробуйте снова.\n");
         }
+    }
+}
+
+// ==================== ГЛАВНАЯ ФУНКЦИЯ ====================
+
+int main(void) {
+    setlocale(LC_ALL, "Russian");
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+
+    srand((unsigned int)time(NULL));
+
+    printf("\n");
+    printf("============================================================\n");
+    printf("     РЕАЛИЗАЦИЯ MAP НА ОСНОВЕ ДЕРЕВЬЕВ ПОИСКА\n");
+    printf("============================================================\n");
+    printf("\n");
+    printf("Выберите режим работы:\n");
+    printf("1. Тестирование производительности (замеры времени)\n");
+    printf("2. Работа с деревьями (вставка, поиск, удаление)\n");
+    printf("0. Выход\n");
+    printf("==========================\n");
+    printf("Ваш выбор: ");
+
+    int mode;
+    if (scanf("%d", &mode) != 1) {
+        clear_input_buffer();
+        printf("Ошибка ввода\n");
+        return 1;
+    }
+    clear_input_buffer();
+
+    switch (mode) {
+    case 1:
+        run_test_mode();
+        break;
+    case 2:
+        run_tree_mode();
+        break;
+    case 0:
+        printf("До свидания!\n");
+        return 0;
+    default:
+        printf("Неверный выбор. Завершение программы.\n");
+        return 1;
     }
 
     return 0;
