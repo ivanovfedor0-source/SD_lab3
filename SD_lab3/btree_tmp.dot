@@ -1,0 +1,8 @@
+digraph BTree {
+    node [shape=record, style=filled, fillcolor=lightgreen];
+    node0 [label="40", shape=record];
+    node1 [label="10|20", shape=record];
+    node0 -> node1;
+    node2 [label="50|60", shape=record];
+    node0 -> node2;
+}

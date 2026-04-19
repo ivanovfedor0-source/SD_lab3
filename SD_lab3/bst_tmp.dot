@@ -1,0 +1,4 @@
+digraph BST {
+    node [shape=circle, style=filled, fillcolor=lightblue];
+    "22" -> "2222";
+}

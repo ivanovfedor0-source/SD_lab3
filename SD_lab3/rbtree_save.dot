@@ -1,0 +1,4 @@
+digraph RBTree {
+    node [shape=circle];
+    "1212" [label="1212", style=filled, fillcolor=black, fontcolor=white];
+}
