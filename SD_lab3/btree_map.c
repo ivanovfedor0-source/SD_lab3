@@ -163,20 +163,17 @@ static void btree_merge(BTreeNode* node, int idx) {
     BTreeNode* left = node->children[idx];
     BTreeNode* right = node->children[idx + 1];
 
-    // Берём ключ из родителя
     left->keys[left->num_keys] = node->keys[idx];
     left->values[left->num_keys] = (char*)malloc(strlen(node->values[idx]) + 1);
     strcpy(left->values[left->num_keys], node->values[idx]);
     left->num_keys++;
 
-    // Копируем ключи из правого узла
     for (int i = 0; i < right->num_keys; i++) {
         left->keys[left->num_keys + i] = right->keys[i];
         left->values[left->num_keys + i] = (char*)malloc(strlen(right->values[i]) + 1);
         strcpy(left->values[left->num_keys + i], right->values[i]);
     }
 
-    // Копируем детей
     if (!left->leaf) {
         for (int i = 0; i <= right->num_keys; i++) {
             left->children[left->num_keys + i] = right->children[i];
@@ -185,7 +182,6 @@ static void btree_merge(BTreeNode* node, int idx) {
 
     left->num_keys += right->num_keys;
 
-    // Сдвигаем ключи в родителе
     for (int i = idx; i < node->num_keys - 1; i++) {
         node->keys[i] = node->keys[i + 1];
         node->values[i] = node->values[i + 1];
@@ -194,7 +190,6 @@ static void btree_merge(BTreeNode* node, int idx) {
 
     node->num_keys--;
 
-    // Очищаем правый узел
     for (int i = 0; i < right->num_keys; i++) {
         if (right->values[i]) free(right->values[i]);
     }
@@ -208,7 +203,6 @@ static void btree_borrow_from_left(BTreeNode* node, int idx) {
     BTreeNode* child = node->children[idx];
     BTreeNode* sibling = node->children[idx - 1];
 
-    // Сдвигаем ключи в child
     for (int i = child->num_keys; i > 0; i--) {
         child->keys[i] = child->keys[i - 1];
         child->values[i] = child->values[i - 1];
@@ -219,18 +213,15 @@ static void btree_borrow_from_left(BTreeNode* node, int idx) {
         }
     }
 
-    // Берём ключ из родителя
     child->keys[0] = node->keys[idx - 1];
     child->values[0] = (char*)malloc(strlen(node->values[idx - 1]) + 1);
     strcpy(child->values[0], node->values[idx - 1]);
     child->num_keys++;
 
-    // Обновляем ключ родителя из sibling
     node->keys[idx - 1] = sibling->keys[sibling->num_keys - 1];
     node->values[idx - 1] = (char*)malloc(strlen(sibling->values[sibling->num_keys - 1]) + 1);
     strcpy(node->values[idx - 1], sibling->values[sibling->num_keys - 1]);
 
-    // Копируем ребёнка
     if (!child->leaf) {
         child->children[0] = sibling->children[sibling->num_keys];
     }
@@ -242,7 +233,6 @@ static void btree_borrow_from_right(BTreeNode* node, int idx) {
     BTreeNode* child = node->children[idx];
     BTreeNode* sibling = node->children[idx + 1];
 
-    // Берём ключ из родителя
     child->keys[child->num_keys] = node->keys[idx];
     child->values[child->num_keys] = (char*)malloc(strlen(node->values[idx]) + 1);
     strcpy(child->values[child->num_keys], node->values[idx]);
@@ -252,12 +242,10 @@ static void btree_borrow_from_right(BTreeNode* node, int idx) {
         child->children[child->num_keys] = sibling->children[0];
     }
 
-    // Обновляем ключ родителя из sibling
     node->keys[idx] = sibling->keys[0];
     node->values[idx] = (char*)malloc(strlen(sibling->values[0]) + 1);
     strcpy(node->values[idx], sibling->values[0]);
 
-    // Сдвигаем ключи в sibling
     for (int i = 0; i < sibling->num_keys - 1; i++) {
         sibling->keys[i] = sibling->keys[i + 1];
         sibling->values[i] = sibling->values[i + 1];
@@ -277,10 +265,8 @@ static int btree_erase_rec(BTreeNode* node, int key) {
     int i = 0;
     while (i < node->num_keys && key > node->keys[i]) i++;
 
-    // Ключ найден в текущем узле
     if (i < node->num_keys && key == node->keys[i]) {
         if (node->leaf) {
-            // Удаляем из листа
             free(node->values[i]);
             for (int j = i; j < node->num_keys - 1; j++) {
                 node->keys[j] = node->keys[j + 1];
@@ -294,7 +280,6 @@ static int btree_erase_rec(BTreeNode* node, int key) {
             BTreeNode* right_child = node->children[i + 1];
 
             if (left_child->num_keys >= BTREE_ORDER) {
-                // Берём предшественника
                 BTreeNode* pred = left_child;
                 while (!pred->leaf) pred = pred->children[pred->num_keys];
                 free(node->values[i]);
@@ -304,7 +289,6 @@ static int btree_erase_rec(BTreeNode* node, int key) {
                 return btree_erase_rec(left_child, node->keys[i]);
             }
             else if (right_child->num_keys >= BTREE_ORDER) {
-                // Берём преемника
                 BTreeNode* succ = right_child;
                 while (!succ->leaf) succ = succ->children[0];
                 free(node->values[i]);
@@ -314,7 +298,6 @@ static int btree_erase_rec(BTreeNode* node, int key) {
                 return btree_erase_rec(right_child, node->keys[i]);
             }
             else {
-                // Сливаем
                 btree_merge(node, i);
                 return btree_erase_rec(left_child, key);
             }
@@ -354,7 +337,6 @@ int btree_erase(BTreeMap* map, int key) {
         map->size--;
     }
 
-    // Если корень стал пустым
     if (map->root && map->root->num_keys == 0) {
         BTreeNode* old_root = map->root;
         if (!map->root->leaf) {

@@ -8,11 +8,9 @@
 #include "bst_map.h"
 #include "btree_map.h"
 #include "rbtree_map.h"
-
-// ¬ Ì‡˜‡ÎÂ main.c ÔÓÒÎÂ #include ‰Ó·‡‚¸ÚÂ:
+#pragma comment(linker, "/STACK:16777216")
 void run_test_mode(void);
 
-// ==================== Œœ–≈ƒ≈À≈Õ»ﬂ ====================
 
 typedef enum {
     TREE_BST,
@@ -20,12 +18,9 @@ typedef enum {
     TREE_RBTREE
 } TreeType;
 
-// ==================== Œ¡⁄ﬂ¬À≈Õ»ﬂ ‘”Õ ÷»… ====================
 
-// ‘ÛÌÍˆËË ËÁ tester.c
 void run_test_mode(void);
 
-// ‘ÛÌÍˆËË ‰Îˇ ‡·ÓÚ˚ Ò ‰ÂÂ‚¸ˇÏË
 void print_element(int key, const char* value);
 void clear_input_buffer(void);
 void show_menu(void);
@@ -33,7 +28,6 @@ void visualize_with_options(TreeType type, void* map);
 void show_height(TreeType type, void* map);
 void run_tree_mode(void);
 
-// ==================== ‘”Õ ÷»» ƒÀﬂ –¿¡Œ“€ — ƒ≈–≈¬‹ﬂÃ» ====================
 
 void print_element(int key, const char* value) {
     printf("  %d -> %s\n", key, value);
@@ -334,8 +328,6 @@ void run_tree_mode(void) {
         }
     }
 }
-
-// ==================== √À¿¬Õ¿ﬂ ‘”Õ ÷»ﬂ ====================
 
 int main(void) {
     setlocale(LC_ALL, "Russian");
